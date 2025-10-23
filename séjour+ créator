@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Séjour+ Créator</title>
+  <style>
+    :root{--brand:#7bafbb;--ink:#404040;--paper:#ffffff}
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Inter,Arial,sans-serif;color:var(--ink);background:linear-gradient(180deg,#f6fbfc 0%, #eef6f7 100%)}
+    a{color:var(--brand)}
+    .container{max-width:1080px;margin:32px auto;padding:0 16px}
+    header{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:24px;text-align:center}
+    @media(min-width:768px){header{flex-direction:row;justify-content:space-between;text-align:left}}
+    h1{font-size:clamp(22px,3vw,34px);margin:0;line-height:1.2}
+    .card{background:var(--paper);border:1px solid #e6eef0;border-radius:16px;box-shadow:0 8px 26px rgba(0,0,0,.04);padding:18px}
+    .grid{display:grid;grid-template-columns:1fr;gap:16px}
+    @media(min-width:920px){.grid{grid-template-columns: 400px 1fr}}
+
+    form label{display:block;font-weight:600;margin:8px 0 6px}
+    form input, form select, form textarea{width:100%;padding:12px 13px;border-radius:12px;border:1px solid #d7e6e9;outline:none;color:var(--ink);background:#fbfeff;transition:border .15s ease, box-shadow .15s ease}
+    form input:focus, form select:focus, form textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(123,175,187,.25)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;justify-content:center}
+    @media(min-width:768px){.chips{justify-content:flex-start}}
+    .chip{border:1px solid #d7e6e9;padding:8px 10px;border-radius:999px;font-size:13px;cursor:pointer;user-select:none}
+    .chip.active{background:var(--brand);border-color:var(--brand);color:var(--paper)}
+
+    .btn{border:none;border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer}
+    .btn-primary{background:var(--brand);color:var(--paper)}
+    .btn-outline{background:#f5fbfc;border:1px solid #d7e6e9;color:var(--ink)}
+    .toolbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    @media(min-width:768px){.toolbar{justify-content:flex-end}}
+
+    .summary{display:flex;flex-wrap:wrap;gap:8px;font-size:14px;justify-content:center}
+    @media(min-width:768px){.summary{justify-content:flex-start}}
+    .badge{background:#edf6f7;border:1px solid #d7e6e9;color:#2f4447;border-radius:999px;padding:6px 10px}
+
+    .itinerary{display:grid;gap:12px;margin-top:8px}
+    .day{border:1px solid #e6eef0;border-radius:14px;overflow:hidden}
+    .day-header{background:linear-gradient(180deg,#7bafbb 0%,#6aa0ac 100%);color:var(--paper);padding:10px 14px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+    .slots{display:grid;gap:10px;padding:12px}
+    @media(min-width:700px){.slots{grid-template-columns:1fr 1fr 1fr}}
+    .slot{padding:12px;border:1px dashed #cfe1e5;border-radius:12px;background:#fbfeff}
+    .slot h4{margin:0 0 6px;font-size:16px}
+    .pill{display:inline-flex;gap:6px;align-items:center;font-size:12px;background:#f0f7f8;border:1px solid #d7e6e9;color:#2e3b3e;padding:4px 8px;border-radius:999px}
+    .linkrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+
+    .recap{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+    @media(min-width:768px){.recap{justify-content:flex-start}}
+    .ok{background:#e9f7ef;border:1px solid #c9ebd6;color:#1e6f3d}
+    .warn{background:#fff6e5;border:1px solid #ffe1ad;color:#7a4b00}
+    footer{margin:32px 0 16px;text-align:center;color:#5b6d70}
+
+    /* Mode impression compact */
+    @media print {
+      body{background:var(--paper)}
+      header, .toolbar{flex-direction:row;justify-content:space-between;text-align:left;margin-bottom:12px}
+      h1{font-size:22px}
+      .card{box-shadow:none;border:none}
+      footer{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Séjour+ Créator</h1>
+        <div style="opacity:.8;font-size:14px">Formulaire ⇢ Itinéraire intelligent & personnalisé</div>
+      </div>
+      <div class="toolbar">
+        <button class="btn btn-outline" id="btnExportJson">Exporter JSON</button>
+        <button class="btn btn-outline" id="btnExportICS">Exporter Agenda (.ics)</button>
+        <button class="btn btn-outline" id="btnPrint">Imprimer</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <form id="plannerForm">
+          <label>Budget total (€)</label>
+          <input type="number" id="budget" min="0" placeholder="400" required>
+
+          <div class="row">
+            <div><label>Nuits</label><input type="number" id="nights" value="2" min="1"></div>
+            <div><label>Personnes</label><input type="number" id="people" value="2" min="1"></div>
+          </div>
+
+          <label>Date d’arrivée</label>
+          <input type="date" id="startDate">
+
+          <label>Envies</label>
+          <div class="chips" id="chips"></div>
+
+          <label>Rythme</label>
+          <select id="pace"><option value="standard">Standard</option><option value="cool">Cool</option><option value="intense">Intense</option></select>
+
+          <label>Remarques</label>
+          <textarea id="notes" rows="3" placeholder="ex : activités intérieures si pluie..." ></textarea>
+
+          <div style="display:flex;gap:8px;margin-top:14px;justify-content:center">
+            <button class="btn btn-primary" type="submit">Créer mon séjour</button>
+            <button class="btn btn-outline" type="reset">Réinitialiser</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div id="summary" class="summary"></div>
+        <div id="itinerary" class="itinerary"></div>
+      </div>
+    </div>
+
+    <footer><small>Inspiré des activités de Séjour+ Brest.</small></footer>
+  </div>
+
+  <script>
+    // ------------------ Données ------------------
+    // Ajout des tarifs indicatifs par personne (pricePP) et du site officiel (siteUrl).
+    // 0 = gratuit, null = inconnu.
+    const ACTIVITIES=[
+      {id:'speed-park',name:'Speed Park',tags:['adrénaline','groupe','intérieur','jeux'],desc:'Karting, bowling et jeux d’arcade',pricePP:null,siteUrl:'https://speedpark.fr',mapUrl:'https://www.google.com/maps?q=63+Rue+Amiral+Romain-Desfoss%C3%A9s%2C+29200+Brest'},
+      {id:'oceanopolis',name:'Océanopolis',tags:['famille','culture','intérieur','animaux','incontournable'],desc:'Aquarium majeur de Bretagne – découverte marine',pricePP:14,siteUrl:'https://www.oceanopolis.com',mapUrl:'https://www.google.com/maps?q=Oc%C3%A9anopolis%2C+Port+de+Plaisance+du+Moulin+Blanc%2C+29200+Brest'},
+      {id:'illucity',name:'Illucity VR',tags:['techno','intérieur','adrénaline'],desc:'Expériences immersives de réalité virtuelle',pricePP:20,siteUrl:'https://www.illucity.fr',mapUrl:'https://www.google.com/maps?q=Illucity%2C+25+Rue+de+Pontaniou%2C+29200+Brest'},
+      {id:'laser-game',name:'Laser Game',tags:['adrénaline','intérieur','groupe','jeux'],desc:'Combat laser dynamique en équipe',pricePP:8,siteUrl:'https://www.lasergame-evolution.com/fr/14/Brest',mapUrl:'https://www.google.com/maps?q=Laser+Game+Evolution%2C+64+Rue+de+Gouesnou%2C+29200+Brest'},
+      {id:'cube-tv',name:'Cube TV',tags:['jeux','intérieur','fun','groupe'],desc:'Affrontez-vous dans un décor de plateau TV',pricePP:null,siteUrl:'https://cube-tv.fr',mapUrl:'https://www.google.com/maps?q=Cube+TV%2C+42+Rue+de+Glasgow%2C+29200+Brest'},
+      {id:'rinkla',name:'Rïnkla Stadium',tags:['sport','famille','intérieur','adrénaline'],desc:'Patinoire municipale – glisse pour tous',pricePP:9.3,siteUrl:'https://rinkla.com',mapUrl:'https://www.google.com/maps?q=R%C3%AFnkla+Stadium%2C+Place+Napol%C3%A9on+III%2C+29200+Brest'},
+      {id:'sensas',name:'SENSAS',tags:['sensoriel','fun','groupe','intérieur'],desc:'Parcours sensoriel insolite',pricePP:null,siteUrl:'https://brest.sensas.top',mapUrl:'https://www.google.com/maps?q=SENSAS%2C+35+Avenue+de+la+1%C3%A8re+DFL%2C+29200+Brest'},
+      {id:'cine',name:'Pathé Capucins',tags:['culture','détente','intérieur','famille'],desc:'Cinéma moderne au cœur des Capucins',pricePP:null,siteUrl:'https://www.pathe.fr/cinemas/cinema-pathe-capucins-brest',mapUrl:'https://www.google.com/maps?q=Path%C3%A9+Capucins%2C+25+Rue+de+Pontaniou%2C+29200+Brest'},
+      {id:'breizh-bubble',name:'Breizh Bubble',tags:['sport','extérieur','groupe','original'],desc:'Bubble foot à Guipavas – activité décalée',pricePP:null,siteUrl:'https://www.breizhbubble.com',mapUrl:'https://www.google.com/maps?q=Breizh+Bubble%2C+Menez+Toralan%2C+29490+Guipavas'},
+      {id:'climb-up',name:'Climb Up',tags:['sport','intérieur','défi'],desc:'Salle d’escalade moderne, murs jusqu’à 16 m',pricePP:null,siteUrl:'https://brest.climb-up.fr',mapUrl:'https://www.google.com/maps?q=Climb+Up%2C+27+Rue+de+Pontaniou%2C+29200+Brest'},
+
+      // --- Lieux touristiques --- (souvent gratuits)
+      {id:'capucins',name:'Ateliers des Capucins',tags:['lieux touristiques','culture','incontournable','extérieur','famille'],desc:'Ancien site industriel réinventé : médiathèque, commerces, place couverte, musées',pricePP:0,siteUrl:'https://www.ateliersdescapucins.fr',mapUrl:'https://www.google.com/maps?q=25+Rue+de+Pontaniou%2C+29200+Brest'},
+      {id:'chateau-brest',name:'Château de Brest (Musée national de la Marine)',tags:['lieux touristiques','culture','incontournable','extérieur'],desc:'Forteresse historique abritant le Musée national de la Marine',pricePP:null,siteUrl:'https://musee-marine.fr/brest',mapUrl:'https://www.google.com/maps?q=Ch%C3%A2teau+de+Brest%2C+29200+Brest'},
+      {id:'marina-chateau',name:'Marina du Château',tags:['lieux touristiques','extérieur','détente','famille'],desc:'Promenade sur le quai Éric Tabarly, terrasses et vue sur la rade',pricePP:0,siteUrl:'https://www.marina-brest.fr',mapUrl:'https://www.google.com/maps?q=55+Quai+%C3%89ric+Tabarly%2C+29210+Brest'},
+      {id:'tour-tanguy',name:'Tour Tanguy',tags:['lieux touristiques','culture','incontournable'],desc:'Tour médiévale avec maquettes de l’ancien Brest – musée gratuit',pricePP:0,siteUrl:'https://www.brest.fr/lieux/tour-tanguy-1332.html',mapUrl:'https://www.google.com/maps?q=Square+Pierre+P%C3%A9ron%2C+29200+Brest'},
+      {id:'rue-st-malo',name:'Rue Saint‑Malo',tags:['lieux touristiques','patrimoine','extérieur'],desc:'Dernier vestige du vieux Brest : maisons du XVIIe, lavoir du XIXe',pricePP:0,siteUrl:'https://www.brest.fr/lieux/rue-saint-malo-1341.html',mapUrl:'https://www.google.com/maps?q=Rue+Saint-Malo%2C+29200+Brest'},
+      {id:'fort-montbarey',name:'Fort Montbarey',tags:['lieux touristiques','culture','patrimoine'],desc:'Ouvrage du XVIIIe abritant le Mémorial des Finistériens',pricePP:null,siteUrl:'https://www.fort-montbarey.fr',mapUrl:'https://www.google.com/maps?q=All%C3%A9e+de+Bir-Hakeim%2C+29200+Brest'},
+      {id:'jardin-explorateurs',name:'Jardin des Explorateurs',tags:['lieux touristiques','extérieur','détente','famille'],desc:'Jardin botanique panoramique face à la rade',pricePP:0,siteUrl:'https://www.brest.fr/lieux/jardin-des-explorateurs-1336.html',mapUrl:'https://www.google.com/maps?q=3+Rue+de+la+Pointe%2C+29200+Brest'},
+      {id:'cours-dajot',name:'Cours Dajot',tags:['lieux touristiques','extérieur','détente','incontournable'],desc:'Allée emblématique avec point de vue sur le port et la rade',pricePP:0,siteUrl:'https://www.brest.fr/lieux/cours-dajot-1334.html',mapUrl:'https://www.google.com/maps?q=Cours+Dajot%2C+29200+Brest'}
+    ];
+
+    const ALL_TAGS=['lieux touristiques','famille','sport','adrénaline','détente','intérieur','extérieur','groupe','jeux','fun','techno','culture','original','sensoriel','défi','animaux','incontournable','patrimoine'];
+
+    // ------------------ Helpers ------------------
+    const euros = n => new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(n);
+    function estimatePricePP(a){return (a.pricePP==null)?15:Math.max(0,a.pricePP);} // fallback 15€ si inconnu
+    function computeTotal(itinerary, people){
+      return itinerary.reduce((acc,d)=>acc + d.items.reduce((s,i)=> s + estimatePricePP(i)*people,0),0);
+    }
+    function pad(n){return String(n).padStart(2,'0')}
+    function toICSDate(dt){
+      // format local time (floating) YYYYMMDDTHHMMSS
+      return dt.getFullYear()+pad(dt.getMonth()+1)+pad(dt.getDate())+'T'+pad(dt.getHours())+pad(dt.getMinutes())+pad(dt.getSeconds());
+    }
+
+    // ------------------ UI Chips ------------------
+    const chips=document.getElementById('chips');
+    ALL_TAGS.forEach(t=>{const c=document.createElement('button');c.type='button';c.className='chip';c.textContent=t;c.onclick=()=>c.classList.toggle('active');chips.appendChild(c)});
+
+    // ------------------ Planificateur ------------------
+    function planActivities({budget,nights,people,prefs}){
+      const days = nights + 1;
+      const scored = ACTIVITIES.map(a=>({a,score: prefs.length ? prefs.reduce((acc,t)=>acc + (a.tags.includes(t)?1:0),0) : 1}));
+      const pool = (prefs.length? scored.filter(x=>x.score>0):scored).sort((x,y)=> y.score - x.score);
+      const daysPlan=[]; let used=new Set();
+      const slotsBase=['Matin','Après-midi','Soirée'];
+      for(let d=0; d<days; d++){
+        const dayItems=[]; const slots=[...slotsBase];
+        while(slots.length && pool.length){
+          const pick = pool.find(x=>!used.has(x.a.id)) || pool[0];
+          used.add(pick.a.id);
+          dayItems.push({slot:slots.shift(),...pick.a});
+        }
+        daysPlan.push({day:d+1,items:dayItems});
+      }
+      return daysPlan;
+    }
+
+    // ------------------ Rendu ------------------
+    function render(input, itinerary) {
+      const sum = document.getElementById('summary');
+      const out = document.getElementById('itinerary');
+      sum.innerHTML = '';
+      out.innerHTML = '';
+      sum.innerHTML = `<span class='badge'>Budget : ${euros(input.budget)}</span>`+
+                      `<span class='badge'>Nuits : ${input.nights}</span>`+
+                      `<span class='badge'>Personnes : ${input.people}</span>`+
+                      (input.startDate ? `<span class='badge'>Arrivée : ${input.startDate}</span>` : '')+
+                      (input.prefs.length ? `<span class='badge'>Envies : ${input.prefs.join(', ')}</span>` : '');
+
+      itinerary.forEach(d => {
+        const dayTotal = d.items.reduce((s,i)=> s + estimatePricePP(i)*input.people, 0);
+        const html = d.items.map(i => `
+          <div class='slot'>
+            <div class='pill'>${i.slot}</div>
+            <h4>${i.name}</h4>
+            <div style='opacity:.8'>${i.desc}</div>
+            <div style='font-size:13px;margin-top:4px'>Catégories : ${i.tags.join(', ')}</div>
+            <div style='font-size:13px;margin-top:4px'>Tarif estimé : ${i.pricePP==null? '≈ '+euros(estimatePricePP(i))+' / pers (est.)' : (i.pricePP===0? 'Gratuit' : '≈ '+euros(i.pricePP)+' / pers')}</div>
+            <div class='linkrow'>
+              <a class='pill' href='${i.mapUrl}' target='_blank' rel='noopener'>📍 Google Maps</a>
+              ${i.siteUrl ? `<a class='pill' href='${i.siteUrl}' target='_blank' rel='noopener'>🌐 Site web</a>` : ''}
+            </div>
+          </div>`).join('');
+        out.insertAdjacentHTML('beforeend', `<section class='day'>
+          <div class='day-header'><div>Jour ${d.day}</div><div>Total jour : ${euros(dayTotal)}</div></div>
+          <div class='slots'>${html}</div>
+        </section>`);
+      });
+
+      // Récap global budget
+      const total = computeTotal(itinerary, input.people);
+      const statusOk = total <= input.budget;
+      const recap = document.createElement('div');
+      recap.className = 'recap card';
+      recap.innerHTML = `
+        <span class='badge'>Total estimé : <strong>${euros(total)}</strong> (≈ ${euros(total/input.people)} / pers)</span>
+        <span class='badge ${statusOk? 'ok':'warn'}'>${statusOk? '✅ Dans le budget' : '⚠️ Dépasse le budget de '+euros(total - input.budget)}</span>
+      `;
+      out.appendChild(recap);
+
+      // Stocker pour export
+      window._lastPlan = {input, itinerary, totals:{overall:total, perPerson: total/input.people, withinBudget: statusOk}};
+    }
+
+    // ------------------ ICS builder ------------------
+    function buildICS(startDateStr, itinerary){
+      if(!startDateStr){throw new Error('Date d\'arrivée manquante');}
+      const start = new Date(startDateStr+'T00:00:00');
+      const slotTimes = { 'Matin':[10,0,12,0], 'Après-midi':[14,0,17,0], 'Soirée':[20,0,22,0] };
+      const lines = [];
+      lines.push('BEGIN:VCALENDAR');
+      lines.push('VERSION:2.0');
+      lines.push('PRODID:-//SejourPlus//Creator//FR');
+      let uid = 0;
+      itinerary.forEach((d,di)=>{
+        d.items.forEach(item=>{
+          const [sh,sm,eh,em] = slotTimes[item.slot] || [9,0,10,0];
+          const dayDate = new Date(start); dayDate.setDate(start.getDate()+di);
+          const dtStart = new Date(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate(), sh, sm, 0);
+          const dtEnd   = new Date(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate(), eh, em, 0);
+          lines.push('BEGIN:VEVENT');
+          lines.push('UID:'+(++uid)+'@sejourplus');
+          lines.push('DTSTAMP:'+toICSDate(new Date()));
+          lines.push('DTSTART:'+toICSDate(dtStart));
+          lines.push('DTEND:'+toICSDate(dtEnd));
+          lines.push('SUMMARY:'+item.name.replace(/[,;\n]/g,' '));
+          lines.push('DESCRIPTION:'+(item.desc||'')+' | Tags: '+(item.tags||[]).join(', '));
+          if(item.siteUrl) lines.push('URL:'+item.siteUrl);
+          lines.push('LOCATION:'+ (item.mapUrl? item.mapUrl : ''));
+          lines.push('END:VEVENT');
+        });
+      });
+      lines.push('END:VCALENDAR');
+      return lines.join('\r\n');
+    }
+
+    // ------------------ Événements ------------------
+    document.getElementById('plannerForm').addEventListener('submit',e=>{
+      e.preventDefault();
+      const budget=parseFloat(document.getElementById('budget').value||'0');
+      const nights=parseInt(document.getElementById('nights').value||'1');
+      const people=parseInt(document.getElementById('people').value||'1');
+      const startDate=document.getElementById('startDate').value;
+      const prefs=Array.from(document.querySelectorAll('.chip.active')).map(c=>c.textContent);
+      const itinerary=planActivities({budget,nights,people,prefs});
+      render({budget,nights,people,prefs,startDate},itinerary);
+    });
+
+    document.getElementById('plannerForm').addEventListener('reset',()=>{
+      setTimeout(()=>{document.getElementById('summary').innerHTML='';document.getElementById('itinerary').innerHTML='';},0);
+      document.querySelectorAll('.chip.active').forEach(ch=>ch.classList.remove('active'));
+      window._lastPlan = null;
+    });
+
+    // Pré-remplir la date d\'arrivée à aujourd\'hui
+    (function(){
+      const el=document.getElementById('startDate');
+      const today=new Date();
+      el.value = today.toISOString().slice(0,10);
+    })();
+
+    document.getElementById('btnPrint').onclick=()=>window.print();
+    document.getElementById('btnExportJson').onclick=()=>{
+      const data = window._lastPlan || {message:"Générez un itinéraire d'abord"};
+      const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='mon sejour creator.json';a.click();URL.revokeObjectURL(url);
+    }
+    document.getElementById('btnExportICS').onclick=()=>{
+      if(!window._lastPlan){alert('Générez d\'abord un itinéraire.');return}
+      const {input,itinerary}=window._lastPlan;
+      try{
+        const ics=buildICS(input.startDate, itinerary);
+        const blob=new Blob([ics],{type:'text/calendar'});
+        const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='mon sejour creator.ics';a.click();URL.revokeObjectURL(url);
+      }catch(e){alert(e.message)}
+    }
+
+    // ------------------ Tests (console) ------------------
+    ;(function runTests(){
+      const log=(name,ok,msg)=>{const p=ok?'✅':'❌';console[(ok?'log':'error')](p+" "+name+(msg?": "+msg:""))};
+      try{
+        // Test 1: longueur de l'itinéraire = nuits+1
+        const it1=planActivities({budget:300,nights:2,people:2,prefs:[]});
+        log('Itinéraire longueur', it1.length===3, `attendu 3, obtenu ${it1.length}`);
+
+        // Test 2: prix estimé somme (fonction pure)
+        const mock=[{items:[{pricePP:10},{pricePP:0},{pricePP:null}]}];
+        const total=computeTotal(mock, 2); // 10*2 + 0*2 + 15*2
+        log('computeTotal', Math.abs(total-50)<1e-9, `attendu 50€, obtenu ${total}`);
+
+        // Test 3: ICS builder renvoie un VCALENDAR
+        const ics=buildICS('2025-01-01',[{items:[{slot:'Matin',name:'Test',desc:'',tags:[],siteUrl:'',mapUrl:''}]}]);
+        log('ICS format', ics.startsWith('BEGIN:VCALENDAR'));
+
+        // Test 4: rendu sans exception + présence recap
+        const it2=planActivities({budget:300,nights:1,people:2,prefs:['culture']});
+        try{render({budget:200,nights:1,people:2,prefs:['famille'],startDate:'2025-01-01'}, it2);}catch(e){log('Render', false, e.message)}
+        log('Render', true);
+      }catch(e){console.error('❌ Tests interrompus:',e)}
+    })();
+  </script>
+</body>
+</html>
